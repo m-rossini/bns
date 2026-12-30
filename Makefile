@@ -22,6 +22,8 @@ export BEAN_LOG_LEVEL
 # understands the Docker CLI: podman, docker, nerdctl, ...).
 CONTAINER_RUNTIME ?= $(shell command -v podman 2>/dev/null || command -v docker 2>/dev/null || command -v nerdctl 2>/dev/null || echo "")
 CONTAINER_IMAGE := bean-world:latest
+REGISTRY ?= [IP_ADDRESS]:5000
+TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)
 CONTAINER_NAME := bean-world
 
 # Run the container as the invoking host user so it can write the bind-mounted
@@ -45,7 +47,7 @@ BEAN_LOAD ?=
 export BEAN_SAVE BEAN_LOAD
 SAVE_DIR ?= $(CURDIR)/saves
 
-.PHONY: all venv install run run-local run-headless build run-container run-container-ui logs logs-latest logs-files saves status stop clean help check-env verify test test-pytest test-cov
+.PHONY: all venv install run run-local run-headless build push run-container run-container-ui logs logs-latest logs-files saves status stop clean help check-env verify test test-pytest test-cov
 
 all: install
 
@@ -181,6 +183,10 @@ build:
 		exit 1; \
 	fi
 	$(CONTAINER_RUNTIME) build -t $(CONTAINER_IMAGE) -f Containerfile .
+
+push: build ## push bns image to the local registry
+	$(CONTAINER_RUNTIME) tag $(CONTAINER_IMAGE) $(REGISTRY)/bns/bean-world:$(TAG)
+	$(CONTAINER_RUNTIME) push $(REGISTRY)/bns/bean-world:$(TAG)
 
 # `make run` opens the game window locally.
 # `make run-container` is the headless container default (detached, exits on

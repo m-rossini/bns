@@ -22,7 +22,7 @@ export BEAN_LOG_LEVEL
 # understands the Docker CLI: podman, docker, nerdctl, ...).
 CONTAINER_RUNTIME ?= $(shell command -v podman 2>/dev/null || command -v docker 2>/dev/null || command -v nerdctl 2>/dev/null || echo "")
 CONTAINER_IMAGE := bean-world:latest
-REGISTRY ?= [IP_ADDRESS]:5000
+REGISTRY ?= 192.168.1.114:5000
 TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)
 CONTAINER_NAME := bean-world
 
